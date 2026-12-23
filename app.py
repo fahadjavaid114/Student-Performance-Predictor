@@ -12,7 +12,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.utils import resample
 import warnings
 import io
-from data import read_workbook, model_features
+from data import read_workbook, model_features, create_sample_data
 from modeling import split_marks, make_model, metrics, dummy_metrics
 
 # Configure the page
@@ -80,45 +80,6 @@ def load_and_clean_data(uploaded_file):
 
     except Exception as e:
         return None, f"Error loading data: {str(e)}"
-
-@st.cache_data
-def create_sample_data():
-    """Create sample student performance data"""
-    rng = np.random.default_rng(42)
-    n_students = 254
-    
-    # Create sample data
-    data = {
-        'As:1': rng.uniform(0, 120, n_students),
-        'As:2': rng.uniform(0, 100, n_students),
-        'As:3': rng.uniform(0, 100, n_students),
-        'As:4': rng.uniform(0, 80, n_students),
-        'As:5': rng.uniform(0, 120, n_students),
-        'As:6': rng.uniform(0, 100, n_students),
-        'Qz:1': rng.uniform(0, 12, n_students),
-        'Qz:2': rng.uniform(0, 12, n_students),
-        'Qz:3': rng.uniform(0, 12, n_students),
-        'Qz:4': rng.uniform(0, 12, n_students),
-        'Qz:5': rng.uniform(0, 12, n_students),
-        'Qz:6': rng.uniform(0, 12, n_students),
-        'Qz:7': rng.uniform(0, 12, n_students),
-        'Qz:8': rng.uniform(0, 12, n_students),
-        'Midterm1': rng.uniform(0, 15, n_students),
-        'Midterm2': rng.uniform(0, 15, n_students),
-        'FinalExam': rng.uniform(0, 40, n_students),
-        'Proj': rng.uniform(0, 20, n_students)
-    }
-    
-    # Illustrative synthetic relationships (not calibrated to real students)
-    df = pd.DataFrame(data)
-    
-    # Final exam correlated with assignments and midterms
-    df['FinalExam'] = (df['As:1'] * 0.1 + df['As:2'] * 0.1 + df['As:3'] * 0.1 + 
-                       df['Midterm1'] * 1.2 + df['Midterm2'] * 1.2 + 
-                       rng.normal(0, 5, n_students))
-    df['FinalExam'] = np.clip(df['FinalExam'], 0, 40)
-    
-    return df
 
 def set_dataset(df, label):
     for key in ('model', 'model_type', 'features', 'target', 'metrics', 'baseline'):
