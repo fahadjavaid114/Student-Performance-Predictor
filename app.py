@@ -69,11 +69,10 @@ st.markdown("""
 st.markdown('<h1 class="main-header">🎓 Student Performance Predictor</h1>', unsafe_allow_html=True)
 st.markdown("""
 This application analyzes student performance data and builds predictive models to forecast final exam scores 
-based on assignments, quizzes, midterms, and project performance.
+based on prior assessments. Use generated sample data only for demonstration; the app is not validated for educational decisions.
 """)
 
 # Data loading functions
-@st.cache_data
 def load_and_clean_data(uploaded_file):
     """Load and clean data from uploaded Excel file"""
     try:
@@ -85,39 +84,38 @@ def load_and_clean_data(uploaded_file):
 @st.cache_data
 def create_sample_data():
     """Create sample student performance data"""
-    np.random.seed(42)
+    rng = np.random.default_rng(42)
     n_students = 254
     
     # Create sample data
     data = {
-        'Unnamed: 0': range(1, n_students + 1),
-        'As:1': np.random.uniform(0, 120, n_students),
-        'As:2': np.random.uniform(0, 100, n_students),
-        'As:3': np.random.uniform(0, 100, n_students),
-        'As:4': np.random.uniform(0, 80, n_students),
-        'As:5': np.random.uniform(0, 120, n_students),
-        'As:6': np.random.uniform(0, 100, n_students),
-        'Qz:1': np.random.uniform(0, 12, n_students),
-        'Qz:2': np.random.uniform(0, 12, n_students),
-        'Qz:3': np.random.uniform(0, 12, n_students),
-        'Qz:4': np.random.uniform(0, 12, n_students),
-        'Qz:5': np.random.uniform(0, 12, n_students),
-        'Qz:6': np.random.uniform(0, 12, n_students),
-        'Qz:7': np.random.uniform(0, 12, n_students),
-        'Qz:8': np.random.uniform(0, 12, n_students),
-        'Midterm1': np.random.uniform(0, 15, n_students),
-        'Midterm2': np.random.uniform(0, 15, n_students),
-        'FinalExam': np.random.uniform(0, 40, n_students),
-        'Proj': np.random.uniform(0, 20, n_students)
+        'As:1': rng.uniform(0, 120, n_students),
+        'As:2': rng.uniform(0, 100, n_students),
+        'As:3': rng.uniform(0, 100, n_students),
+        'As:4': rng.uniform(0, 80, n_students),
+        'As:5': rng.uniform(0, 120, n_students),
+        'As:6': rng.uniform(0, 100, n_students),
+        'Qz:1': rng.uniform(0, 12, n_students),
+        'Qz:2': rng.uniform(0, 12, n_students),
+        'Qz:3': rng.uniform(0, 12, n_students),
+        'Qz:4': rng.uniform(0, 12, n_students),
+        'Qz:5': rng.uniform(0, 12, n_students),
+        'Qz:6': rng.uniform(0, 12, n_students),
+        'Qz:7': rng.uniform(0, 12, n_students),
+        'Qz:8': rng.uniform(0, 12, n_students),
+        'Midterm1': rng.uniform(0, 15, n_students),
+        'Midterm2': rng.uniform(0, 15, n_students),
+        'FinalExam': rng.uniform(0, 40, n_students),
+        'Proj': rng.uniform(0, 20, n_students)
     }
     
-    # Add correlations to make data realistic
+    # Illustrative synthetic relationships (not calibrated to real students)
     df = pd.DataFrame(data)
     
     # Final exam correlated with assignments and midterms
     df['FinalExam'] = (df['As:1'] * 0.1 + df['As:2'] * 0.1 + df['As:3'] * 0.1 + 
                        df['Midterm1'] * 1.2 + df['Midterm2'] * 1.2 + 
-                       np.random.normal(0, 5, n_students))
+                       rng.normal(0, 5, n_students))
     df['FinalExam'] = np.clip(df['FinalExam'], 0, 40)
     
     return df
@@ -168,6 +166,7 @@ if app_mode == "🏠 Home":
     # Data source selection
     st.markdown('<h3 class="section-header">Select Data Source</h3>', unsafe_allow_html=True)
     
+    st.warning("Do not upload identifiable student records. Use anonymized marks only. Uploaded data stays in this running app session; run locally for private data.")
     data_source = st.radio("Choose your data source:", 
                           ["📁 Upload your own Excel file", "🎯 Use sample data for demonstration"])
     
