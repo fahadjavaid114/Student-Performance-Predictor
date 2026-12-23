@@ -24,7 +24,7 @@ st.set_page_config(
 )
 
 # Suppress warnings
-warnings.filterwarnings('ignore')
+
 
 # Custom CSS for styling
 st.markdown("""
@@ -301,9 +301,10 @@ elif app_mode == "📈 EDA":
         ax.set_ylabel('Final Exam Score')
         
         # Add trend line
-        z = np.polyfit(df[feature_for_scatter], df['FinalExam'], 1)
-        p = np.poly1d(z)
-        plt.plot(df[feature_for_scatter], p(df[feature_for_scatter]), "r--", alpha=0.8)
+        pairs = df[[feature_for_scatter, 'FinalExam']].dropna()
+        if len(pairs) >= 2 and pairs[feature_for_scatter].nunique() > 1:
+            z = np.polyfit(pairs[feature_for_scatter], pairs['FinalExam'], 1)
+            ax.plot(pairs[feature_for_scatter], np.poly1d(z)(pairs[feature_for_scatter]), "r--", alpha=0.8)
         
         st.pyplot(fig)
     else:
@@ -487,28 +488,8 @@ elif app_mode == "🔮 Predictions":
                 """, unsafe_allow_html=True)
             
             with col2:
-                # Provide context
-                if target in st.session_state.df.columns:
-                    actual_mean = st.session_state.df[target].mean()
-                    actual_std = st.session_state.df[target].std()
-                    
-                    if prediction > actual_mean + actual_std:
-                        performance = "Excellent"
-                        color_class = "success-text"
-                    elif prediction > actual_mean:
-                        performance = "Above Average"
-                        color_class = "info-text"
-                    else:
-                        performance = "Below Average"
-                        color_class = "warning-text"
-                    
-                    st.markdown(f"""
-                    <div class="metric-card">
-                        <h3>Performance Level</h3>
-                        <h2 class="{color_class}">{performance}</h2>
-                    </div>
-                    """, unsafe_allow_html=True)
-            
+                st.caption("An illustrative numeric estimate, not a classification or recommendation. Predictions can be outside the grading scale.")
+
             # Show input summary
             st.subheader("Input Summary")
             input_summary = pd.DataFrame({
