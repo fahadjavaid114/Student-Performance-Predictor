@@ -1,8 +1,9 @@
 """Exercise the actual Streamlit navigation using synthetic data only."""
 from streamlit.testing.v1 import AppTest
+from pathlib import Path
 
 def test_synthetic_workflow():
-    app=AppTest.from_file("app.py", default_timeout=30).run()
+    app=AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py", default_timeout=30).run()
     assert not app.exception
     app.radio[0].set_value("🎯 Use sample data for demonstration").run()
     app.button[0].click().run()
