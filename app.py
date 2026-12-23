@@ -122,6 +122,12 @@ def create_sample_data():
     
     return df
 
+def set_dataset(df, label):
+    for key in ('model', 'model_type', 'features', 'target', 'metrics', 'baseline'):
+        st.session_state.pop(key, None)
+    st.session_state.df = df
+    st.session_state.dataset_label = label
+
 # Sidebar for navigation
 st.sidebar.title("Navigation")
 app_mode = st.sidebar.selectbox("Choose a section", 
@@ -175,7 +181,7 @@ if app_mode == "🏠 Home":
             if error:
                 st.error(f"❌ {error}")
             else:
-                st.session_state.df = df
+                set_dataset(df, "Uploaded workbook")
                 st.success(f"✅ Data loaded successfully!")
                 st.info(f"📊 Dataset shape: {df.shape}")
                 
@@ -183,7 +189,7 @@ if app_mode == "🏠 Home":
         if st.button("🔄 Generate Sample Data"):
             with st.spinner('Creating sample student performance data...'):
                 df = create_sample_data()
-                st.session_state.df = df
+                set_dataset(df, "Synthetic demonstration")
                 st.success(f"✅ Sample data generated successfully!")
                 st.info(f"📊 Dataset shape: {df.shape}")
                 
