@@ -31,3 +31,15 @@ def clean_sheets(sheets):
 
 def read_workbook(file):
     return clean_sheets(pd.read_excel(file, sheet_name=None, header=0))
+
+
+def model_features(frame, target):
+    """Conservative chronological feature policy; verify timing on real curricula."""
+    allowed = {
+        'Midterm1': ['As:1', 'As:2', 'Qz:1', 'Qz:2'],
+        'Midterm2': ['Midterm1', 'As:1', 'As:2', 'As:3', 'As:4',
+                     'Qz:1', 'Qz:2', 'Qz:3', 'Qz:4'],
+        'FinalExam': ['Midterm1', 'Midterm2'] + [
+            c for c in frame.columns if re.fullmatch(r'(As|Qz):[1-9][0-9]*', str(c))],
+    }
+    return [c for c in allowed.get(target, []) if c in frame and frame[c].notna().any()]

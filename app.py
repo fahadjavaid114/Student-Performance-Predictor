@@ -12,7 +12,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.utils import resample
 import warnings
 import io
-from data import read_workbook
+from data import read_workbook, model_features
 
 # Configure the page
 st.set_page_config(
@@ -325,15 +325,16 @@ elif app_mode == "🤖 Model Training":
         if available_targets:
             target_feature = st.selectbox("Select target feature:", available_targets)
         else:
-            target_feature = st.selectbox("Select target feature:", 
-                                         [col for col in df.columns if col != 'Unnamed: 0'])
+            st.error("No recognized exam target found.")
+            st.stop()
     
     with col2:
         test_size = st.slider("Test set size (%)", 10, 40, 20) / 100
         random_state = st.number_input("Random state", value=42, min_value=0, max_value=100)
     
+    st.caption("Only assessments assumed to precede the selected exam are offered. Verify actual assessment timing; project marks are excluded because timing is unknown.")
     # Feature selection
-    available_features = [col for col in df.columns if col != target_feature and col != 'Unnamed: 0']
+    available_features = model_features(df, target_feature)
     selected_features = st.multiselect("Select features for modeling:", 
                                       available_features, 
                                       default=available_features[:min(5, len(available_features))])
