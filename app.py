@@ -12,6 +12,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.utils import resample
 import warnings
 import io
+from data import read_workbook
 
 # Configure the page
 st.set_page_config(
@@ -75,33 +76,8 @@ based on assignments, quizzes, midterms, and project performance.
 def load_and_clean_data(uploaded_file):
     """Load and clean data from uploaded Excel file"""
     try:
-        data_frames = []
-        all_sheets = pd.read_excel(uploaded_file, sheet_name=None, header=0)
-        
-        for name, df in all_sheets.items():
-            df_clean = df[pd.to_numeric(df.iloc[:, 0], errors='coerce').notnull()].copy()
-            data_frames.append(df_clean)
+        return read_workbook(uploaded_file), None
 
-        full_data = pd.concat(data_frames, ignore_index=True)
-        full_data = full_data.fillna(0)
-        
-        # Rename columns
-        rename_map = {
-            'S-I': 'Midterm1',
-            'S-II': 'Midterm2',
-            'Final': 'FinalExam'
-        }
-        full_data.rename(columns=rename_map, inplace=True)
-        
-        # Remove leakage columns
-        leakage_cols = [c for c in full_data.columns if ':' in c and 
-                       ('Midterm' in c or 'S-I' in c or 'S-II' in c or 'Final' in c or 'Proj' in c)]
-        
-        clean_data = full_data.drop(columns=leakage_cols)
-        clean_data = clean_data.apply(pd.to_numeric, errors='coerce').fillna(0)
-        
-        return clean_data, None
-        
     except Exception as e:
         return None, f"Error loading data: {str(e)}"
 
