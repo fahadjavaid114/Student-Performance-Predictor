@@ -12,6 +12,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.utils import resample
 import warnings
 import io
+import hashlib
 from data import read_workbook, model_features, create_sample_data
 from modeling import split_marks, make_model, metrics, dummy_metrics
 
@@ -81,11 +82,14 @@ def load_and_clean_data(uploaded_file):
     except Exception as e:
         return None, f"Error loading data: {str(e)}"
 
-def set_dataset(df, label):
+def set_dataset(df, label, token=None):
+    if token is not None and st.session_state.get("dataset_token") == token:
+        return
     for key in ('model', 'model_type', 'features', 'target', 'metrics', 'baseline'):
         st.session_state.pop(key, None)
     st.session_state.df = df
     st.session_state.dataset_label = label
+    st.session_state.dataset_token = token
 
 # Sidebar for navigation
 st.sidebar.title("Navigation")
@@ -118,7 +122,7 @@ if app_mode == "🏠 Home":
         st.markdown("""
         <div class="metric-card">
             <h3>🔮 Predictions</h3>
-            <p>Make individual predictions and analyze feature importance for student performance.</p>
+            <p>Make individual predictions and view estimated exam marks.</p>
         </div>
         """, unsafe_allow_html=True)
     
@@ -141,7 +145,7 @@ if app_mode == "🏠 Home":
             if error:
                 st.error(f"❌ {error}")
             else:
-                set_dataset(df, "Uploaded workbook")
+                set_dataset(df, "Uploaded workbook", hashlib.sha256(uploaded_file.getvalue()).hexdigest())
                 st.success(f"✅ Data loaded successfully!")
                 st.info(f"📊 Dataset shape: {df.shape}")
                 
@@ -251,7 +255,7 @@ elif app_mode == "📈 EDA":
     # Performance vs Final Exam scatter plots
     st.subheader("Relationship with Final Exam")
     
-    if 'FinalExam' in df.columns:
+    if 'FinalExam' in df.columns and len(numeric_cols) > 1:
         feature_for_scatter = st.selectbox("Select feature to compare with Final Exam:", 
                                           [col for col in numeric_cols if col != 'FinalExam' and col != 'Unnamed: 0'])
         
@@ -269,7 +273,7 @@ elif app_mode == "📈 EDA":
         
         st.pyplot(fig)
     else:
-        st.warning("FinalExam column not found in the dataset.")
+        st.warning("A final exam target and at least one other feature are needed.")
 
 # Model Training Section
 elif app_mode == "🤖 Model Training":
@@ -289,7 +293,7 @@ elif app_mode == "🤖 Model Training":
     with col1:
         # Auto-detect target column
         possible_targets = ['FinalExam', 'Midterm1', 'Midterm2']
-        available_targets = [col for col in possible_targets if col in df.columns]
+        available_targets = [col for col in possible_targets if col in df.columns and df[col].notna().any()]
         if available_targets:
             target_feature = st.selectbox("Select target feature:", available_targets)
         else:
@@ -418,6 +422,10 @@ elif app_mode == "🔮 Predictions":
                 max_val = float(st.session_state.df[feature].max())
                 mean_val = float(st.session_state.df[feature].mean())
                 
+                if min_val == max_val:
+                    input_data[feature] = min_val
+                    st.write(f"{feature}: {min_val:.2f} (constant)")
+                    continue
                 input_data[feature] = st.number_input(
                     f"{feature}",
                     min_value=min_val,
