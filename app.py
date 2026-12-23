@@ -13,6 +13,7 @@ from sklearn.utils import resample
 import warnings
 import io
 from data import read_workbook, model_features
+from modeling import split_marks, make_model, metrics, dummy_metrics
 
 # Configure the page
 st.set_page_config(
@@ -344,13 +345,14 @@ elif app_mode == "🤖 Model Training":
         st.stop()
     
     # Prepare data
-    X = df[selected_features]
-    y = df[target_feature]
-    
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=test_size, random_state=random_state
-    )
-    
+    try:
+        X_train, X_test, y_train, y_test = split_marks(
+            df, selected_features, target_feature, test_size, random_state
+        )
+    except ValueError as exc:
+        st.error(str(exc))
+        st.stop()
+
     # Model selection and training
     st.subheader("Model Training & Evaluation")
     
@@ -360,20 +362,10 @@ elif app_mode == "🤖 Model Training":
     if st.button("🚀 Train Model"):
         with st.spinner('Training model...'):
             
-            if model_type == "Linear Regression":
-                model = LinearRegression()
-                model.fit(X_train, y_train)
-                y_pred = model.predict(X_test)
-                
-            elif model_type == "Polynomial Regression (Degree 2)":
-                poly_model = Pipeline([
-                    ('poly', PolynomialFeatures(degree=2)),
-                    ('linear', LinearRegression())
-                ])
-                poly_model.fit(X_train, y_train)
-                y_pred = poly_model.predict(X_test)
-                model = poly_model
-            
+            model = make_model(model_type)
+            model.fit(X_train, y_train)
+            y_pred = model.predict(X_test)
+
             # Calculate metrics
             mae = mean_absolute_error(y_test, y_pred)
             mse = mean_squared_error(y_test, y_pred)
