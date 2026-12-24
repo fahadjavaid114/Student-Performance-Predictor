@@ -1,8 +1,8 @@
 # Student Performance Predictor
 
-A semester machine-learning project originally developed by **Fahad Javaid and [Muhammad Sohaib](https://github.com/muhammadsohaib902)**. The Streamlit application and accompanying research notebook explore grade distributions and fit regression models for exam marks using previous assessments.
+**Live demo:** [https://student-performance-predictor-fahad.streamlit.app/](https://student-performance-predictor-fahad.streamlit.app/)
 
-**Live demo:** [Open the synthetic-only public app](https://student-performance-predictor-fahad.streamlit.app/)
+A semester machine-learning project originally developed by **Fahad Javaid and [Muhammad Sohaib](https://github.com/muhammadsohaib902)**. The Streamlit application and accompanying research notebook explore grade distributions and fit regression models for exam marks using previous assessments.
 
 ## Features
 
@@ -13,7 +13,14 @@ A semester machine-learning project originally developed by **Fahad Javaid and [
 - Estimate numeric marks and export processed data / model summaries.
 - Research notebook compares dummy, simple linear, multiple linear and polynomial models on synthetic data.
 
-## Local setup
+## Local run setup
+
+Clone the repository (or download its ZIP and open the extracted folder):
+
+```sh
+git clone https://github.com/fahadjavaid114/Student-Performance-Predictor.git
+cd Student-Performance-Predictor
+```
 
 Use Python 3.10 or newer. From the repository root:
 
