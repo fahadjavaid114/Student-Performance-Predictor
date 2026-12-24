@@ -2,6 +2,8 @@
 
 A semester machine-learning project originally developed by **Fahad Javaid and [Muhammad Sohaib](https://github.com/muhammadsohaib902)**. The Streamlit application and accompanying research notebook explore grade distributions and fit regression models for exam marks using previous assessments.
 
+**Live demo:** [Open the synthetic-only public app](https://student-performance-predictor-fahad.streamlit.app/)
+
 ## Features
 
 - Generate a reproducible synthetic dataset, or locally load anonymized Excel mark sheets.
