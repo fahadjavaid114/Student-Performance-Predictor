@@ -16,6 +16,9 @@ import hashlib
 from data import read_workbook, model_features, create_sample_data
 from modeling import split_marks, make_model, metrics, dummy_metrics
 
+# The separate public_demo.py entry point sets this explicit flag.
+PUBLIC_DEMO = globals().get('PUBLIC_DEMO', False) is True
+
 # Configure the page
 st.set_page_config(
     page_title="Student Performance Predictor",
@@ -72,6 +75,8 @@ st.markdown("""
 This application analyzes student performance data and builds predictive models to forecast final exam scores 
 based on prior assessments. Use generated sample data only for demonstration; the app is not validated for educational decisions.
 """)
+if PUBLIC_DEMO:
+    st.info("Public demo: generated synthetic data only. No file uploads or real student marks are accepted. All analyses and predictions use fictional examples, not actual student records.")
 
 # Data loading functions
 def load_and_clean_data(uploaded_file):
@@ -131,9 +136,13 @@ if app_mode == "🏠 Home":
     # Data source selection
     st.markdown('<h3 class="section-header">Select Data Source</h3>', unsafe_allow_html=True)
     
-    st.warning("Do not upload identifiable student records. Use anonymized marks only. Uploaded data stays in this running app session; run locally for private data.")
-    data_source = st.radio("Choose your data source:", 
-                          ["📁 Upload your own Excel file", "🎯 Use sample data for demonstration"])
+    if PUBLIC_DEMO:
+        st.caption("Generate the same reproducible fictional dataset to explore all features.")
+        data_source = "🎯 Use sample data for demonstration"
+    else:
+        st.warning("Do not upload identifiable student records. Use anonymized marks only. Uploaded data stays in this running app session; run locally for private data.")
+        data_source = st.radio("Choose your data source:",
+                              ["📁 Upload your own Excel file", "🎯 Use sample data for demonstration"])
     
     if data_source == "📁 Upload your own Excel file":
         uploaded_file = st.file_uploader("Choose an Excel file with student performance data", type="xlsx")
@@ -229,6 +238,7 @@ elif app_mode == "📈 EDA":
                 square=True, fmt='.2f', linewidths=0.5)
     ax.set_title('Feature Correlation Heatmap', fontsize=16, fontweight='bold')
     st.pyplot(fig)
+    plt.close(fig)
     
     # Feature distributions
     st.subheader("Feature Distributions")
@@ -244,6 +254,7 @@ elif app_mode == "📈 EDA":
         ax.set_xlabel(feature_to_plot)
         ax.set_ylabel('Frequency')
         st.pyplot(fig)
+        plt.close(fig)
     
     with col2:
         fig, ax = plt.subplots(figsize=(10, 6))
@@ -251,6 +262,7 @@ elif app_mode == "📈 EDA":
         ax.set_title(f'Box Plot of {feature_to_plot}', fontsize=14, fontweight='bold')
         ax.set_ylabel(feature_to_plot)
         st.pyplot(fig)
+        plt.close(fig)
     
     # Performance vs Final Exam scatter plots
     st.subheader("Relationship with Final Exam")
@@ -272,6 +284,7 @@ elif app_mode == "📈 EDA":
             ax.plot(pairs[feature_for_scatter], np.poly1d(z)(pairs[feature_for_scatter]), "r--", alpha=0.8)
         
         st.pyplot(fig)
+        plt.close(fig)
     else:
         st.warning("A final exam target and at least one other feature are needed.")
 
@@ -383,6 +396,7 @@ elif app_mode == "🤖 Model Training":
             ax.set_ylabel('Predicted Values')
             ax.set_title('Actual vs Predicted Values', fontsize=14, fontweight='bold')
             st.pyplot(fig)
+            plt.close(fig)
             
             # Residual plot
             fig, ax = plt.subplots(figsize=(10, 6))
@@ -393,6 +407,7 @@ elif app_mode == "🤖 Model Training":
             ax.set_ylabel('Residuals')
             ax.set_title('Residual Plot', fontsize=14, fontweight='bold')
             st.pyplot(fig)
+            plt.close(fig)
 
 # Predictions Section
 elif app_mode == "🔮 Predictions":
@@ -411,29 +426,40 @@ elif app_mode == "🔮 Predictions":
     
     st.subheader("Input Features for Prediction")
     
-    # Create input fields for each feature
-    input_data = {}
-    cols = st.columns(2)
-    
-    for i, feature in enumerate(features):
-        with cols[i % 2]:
-            if feature in st.session_state.df.columns:
-                min_val = float(st.session_state.df[feature].min())
-                max_val = float(st.session_state.df[feature].max())
-                mean_val = float(st.session_state.df[feature].mean())
+    # Public predictions are restricted to examples generated in this session.
+    if PUBLIC_DEMO:
+        df = st.session_state.df
+        sample_index = st.selectbox(
+            "Select a fictional sample for prediction",
+            list(range(len(df))),
+            format_func=lambda i: f"Synthetic sample {i + 1}",
+        )
+        input_data = {feature: float(df.iloc[sample_index][feature]) for feature in features}
+        st.dataframe(pd.DataFrame([input_data]), use_container_width=True)
+    else:
+        # Create input fields for each feature
+        input_data = {}
+        cols = st.columns(2)
+
+        for i, feature in enumerate(features):
+            with cols[i % 2]:
+                if feature in st.session_state.df.columns:
+                    min_val = float(st.session_state.df[feature].min())
+                    max_val = float(st.session_state.df[feature].max())
+                    mean_val = float(st.session_state.df[feature].mean())
                 
-                if min_val == max_val:
-                    input_data[feature] = min_val
-                    st.write(f"{feature}: {min_val:.2f} (constant)")
-                    continue
-                input_data[feature] = st.number_input(
-                    f"{feature}",
-                    min_value=min_val,
-                    max_value=max_val,
-                    value=mean_val,
-                    step=0.1,
-                    help=f"Range: {min_val:.2f} to {max_val:.2f}, Mean: {mean_val:.2f}"
-                )
+                    if min_val == max_val:
+                        input_data[feature] = min_val
+                        st.write(f"{feature}: {min_val:.2f} (constant)")
+                        continue
+                    input_data[feature] = st.number_input(
+                        f"{feature}",
+                        min_value=min_val,
+                        max_value=max_val,
+                        value=mean_val,
+                        step=0.1,
+                        help=f"Range: {min_val:.2f} to {max_val:.2f}, Mean: {mean_val:.2f}"
+                    )
     
     if st.button("🎯 Predict"):
         # Prepare input for prediction
