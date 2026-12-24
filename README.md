@@ -25,11 +25,23 @@ streamlit run app.py
 
 Choose **Use sample data for demonstration**, then **Generate Sample Data**. Go to Model Training, select an exam and eligible features, and train. The Predictions and Download Results pages use the model in the active session. For the notebook, install `requirements-dev.txt`, run Jupyter from this directory, and execute `analysis.ipynb` with the same environment.
 
-## Workbook format and privacy
+## Public browser demo
+
+The public entry point is `public_demo.py`, which reuses the same interface, analytics and regression models as the original local app. It allows only the generated fictional dataset of 254 observations. File uploads are disabled, and predictions use a selectable synthetic sample rather than personally entered marks. Downloads contain generated data and model metrics only. No data are stored between sessions.
+
+To run and verify the same public edition locally, after installing the requirements:
+
+```bash
+streamlit run public_demo.py
+```
+
+For Streamlit Community Cloud, use `public_demo.py` as the main file, Python 3.12, and the root `requirements.txt`. Keep `app.py` for local-only anonymized workbook use.
+
+## Workbook format and privacy (local app)
 
 Use anonymous row numbers in the first column, and mark columns such as `As:1`, `Qz:1`, `S-I`, `S-II`, `Final`. Exam aliases are normalized. Other columns, including identifiers and exam subparts, are discarded. Missing target marks are excluded from training; missing predictors use train-only median imputation.
 
-**No actual student records are included.** Original notebook outputs and a personal local path were removed before the first public-ready commit. Use synthetic data for demos, never upload personal or identifiable marks, and only process anonymized data that you have permission to use. The app is intended for local use. No deployment is included.
+**No actual student records are included.** Original notebook outputs and a personal local path were removed before the first public-ready commit. Use synthetic data for demos, never upload personal or identifiable marks, and only process anonymized data that you have permission to use. Use `app.py` locally for anonymized workbook processing; the separate public demo accepts only generated fictional data.
 
 ## Method and limitations
 
@@ -42,11 +54,12 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The tests use generated marks only. The Streamlit test exercises its actual synthetic-data navigation, model training, prediction and result export page.
+The tests use generated marks only. The Streamlit tests exercise synthetic data generation, exploration, both regression models, prediction, export and reset in the actual public entry point, verify that no file upload or free-form mark entry is present, and confirm that the local entry point retains its upload option.
 
 ## Source
 
 - `app.py` — recovered Streamlit interface, adapted for privacy and robust evaluation
+- `public_demo.py` — synthetic-only Streamlit Community Cloud entry point
 - `analysis.ipynb` — recovered research notebook, outputs removed and rerouted to synthetic data
 - `data.py`, `modeling.py` — shared preprocessing and modeling helpers
 - `tests/` — regression and app-entry tests
